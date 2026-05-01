@@ -1,0 +1,99 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Faculty member profile with role-based access",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": "string", "enum": ["Doyen", "Chef1", "Chef2"] },
+        "departmentId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "name", "role"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Academic task assigned by Doyen",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "deadline": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["delayed", "in_progress", "completed"] },
+        "assignedTo": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "departmentId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "status", "assignedTo", "createdBy"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Internal communication message",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "senderId": { "type": "string" },
+        "receiverId": { "type": "string" },
+        "context": { "type": "string", "enum": ["private", "executive_group", "task_linked"] },
+        "taskId": { "type": "string" },
+        "attachmentUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["text", "senderId", "context"]
+    },
+    "Document": {
+      "title": "Document",
+      "description": "Faculty or department documents",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "url": { "type": "string" },
+        "departmentId": { "type": "string" },
+        "uploadedBy": { "type": "string" },
+        "version": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "url", "uploadedBy"]
+    },
+    "Event": {
+      "title": "Event",
+      "description": "Calendar event or deadline",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "start": { "type": "string", "format": "date-time" },
+        "end": { "type": "string", "format": "date-time" },
+        "type": { "type": "string", "enum": ["academic", "deadline"] },
+        "assignedTo": { "type": "string" }
+      },
+      "required": ["title", "start", "end", "type"]
+    },
+    "AuditLog": {
+      "title": "Audit Log",
+      "description": "System audit trail",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "action": { "type": "string" },
+        "targetId": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "action", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": { "schema": "User", "description": "Stored user profiles" },
+    "/tasks/{taskId}": { "schema": "Task", "description": "Academic tasks" },
+    "/messages/{messageId}": { "schema": "Message", "description": "Global messages and executive chat" },
+    "/documents/{docId}": { "schema": "Document", "description": "Faculty documents" },
+    "/events/{eventId}": { "schema": "Event", "description": "Calendar events" },
+    "/auditLogs/{logId}": { "schema": "AuditLog", "description": "System audit logs" },
+    "/notifications/{notifId}": { "schema": "object", "description": "User notifications" }
+  }
+}

@@ -1,0 +1,49 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  
+  --color-university-primary: #1a237e; /* Navy blue */
+  --color-university-secondary: #c62828; /* Academic red */
+  --color-university-accent: #f5f5f7; /* Soft gray */
+}
+
+@layer base {
+  body {
+    @apply bg-[#FDFDFD] text-slate-900 font-sans;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display tracking-tight;
+  }
+}
+
+.academic-card {
+  @apply bg-white border border-slate-200 shadow-sm rounded-lg overflow-hidden transition-all duration-200;
+}
+
+.academic-card:hover {
+  @apply border-slate-300 shadow-md translate-y-[-2px];
+}
+
+.sidebar-item {
+  @apply flex items-center gap-3 px-4 py-2.5 rounded-md text-sm font-medium text-slate-600 transition-all hover:bg-slate-100 hover:text-slate-900;
+}
+
+.sidebar-item.active {
+  @apply bg-university-primary/5 text-university-primary font-semibold;
+}
+
+/* Custom scrollbar for academic feel */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  @apply bg-slate-50;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-200 rounded-full hover:bg-slate-300 transition-all;
+}
+

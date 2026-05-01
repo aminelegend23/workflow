@@ -1,0 +1,98 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helper Functions ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isDoyen() {
+      return isSignedIn() && getUserData().role == 'Doyen';
+    }
+
+    function isChef1() {
+      return isSignedIn() && getUserData().role == 'Chef1';
+    }
+
+    function isChef2() {
+      return isSignedIn() && getUserData().role == 'Chef2';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // --- Users ---
+    match /users/{uid} {
+      allow read: if isSignedIn();
+      allow create: if isDoyen();
+      allow update: if isDoyen() || (isSignedIn() && request.auth.uid == uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'avatarUrl']));
+      allow delete: if isDoyen();
+    }
+
+    // --- Tasks ---
+    match /tasks/{taskId} {
+      function canReadTask() {
+        return isDoyen() || (isSignedIn() && resource.data.assignedTo == request.auth.uid);
+      }
+      
+      allow read: if canReadTask();
+      allow create: if isDoyen();
+      allow update: if isDoyen() || (isSignedIn() && resource.data.assignedTo == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']));
+      allow delete: if isDoyen();
+    }
+
+    // --- Messages ---
+    match /messages/{messageId} {
+      function canReadMessage() {
+        let msg = resource.data;
+        return isDoyen() || 
+               (isSignedIn() && (msg.senderId == request.auth.uid || msg.receiverId == request.auth.uid || msg.context == 'executive_group'));
+      }
+      
+      allow read: if canReadMessage();
+      allow create: if isSignedIn() && (isDoyen() || (request.resource.data.senderId == request.auth.uid));
+    }
+
+    // --- Documents ---
+    match /documents/{docId} {
+      function canReadDoc() {
+        let doc = resource.data;
+        return isDoyen() || 
+               (isSignedIn() && (doc.departmentId == null || doc.departmentId == getUserData().departmentId));
+      }
+      
+      allow read: if canReadDoc();
+      allow create: if isDoyen() || (isSignedIn() && request.resource.data.departmentId == getUserData().departmentId);
+      allow delete: if isDoyen();
+    }
+
+    // --- Events ---
+    match /events/{eventId} {
+      allow read: if isSignedIn();
+      allow write: if isDoyen();
+    }
+
+    // --- Audit Logs ---
+    match /auditLogs/{logId} {
+      allow read: if isDoyen();
+      allow create: if isSignedIn();
+    }
+
+    // --- Notifications ---
+    match /notifications/{notifId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      allow create: if isSignedIn(); // Allow system or other users (Doyen) to notify
+    }
+  }
+}
